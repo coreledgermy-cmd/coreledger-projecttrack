@@ -48,3 +48,10 @@ Phase 1 uses the browser's native IndexedDB API directly to keep the deployable 
 - Retention calculation and milestones are planned for Phase 3.
 - Payment, reminders and documents are not implemented yet.
 - Local browser storage is not a substitute for a separate backup.
+
+
+## V0.1.1 Fixes
+- Fixed an event-flow error after saving Customer and Project records that prevented the current page from re-rendering immediately.
+- Refreshes the in-memory customer cache after Customer create/update.
+- Waits for the affected views and Dashboard to finish rendering after save.
+- Updated the Service Worker cache name so installed PWA clients can receive the new application files.

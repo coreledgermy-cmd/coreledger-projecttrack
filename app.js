@@ -1,7 +1,7 @@
 /* CORELEDGER ProjectTrack — Phase 1 Foundation */
 const DB_NAME = 'coreledger-projecttrack';
 const DB_VERSION = 1;
-const APP_VERSION = '0.1.0';
+const APP_VERSION = '0.1.1';
 let db;
 let editing = null;
 let currentView = 'dashboard';
@@ -102,8 +102,19 @@ async function saveForm(event){
   if(type==='project'&&data.completionDate&&data.commencementDate&&data.completionDate<data.commencementDate){$('formError').textContent='Completion date cannot be earlier than commencement date.';return;}
   const all=await getAll(type==='customer'?'customers':'projects');if(all.some(x=>x.code.toLowerCase()===data.code.toLowerCase()&&x.id!==editing.id)){$('formError').textContent='This code is already in use. Please enter a unique code.';return;}
   if(type==='project'){data.contractValueSen=Math.round((Number(data.contractValue)||0)*100);delete data.contractValue;data.dlpMonths=data.dlpMonths===''?null:Number(data.dlpMonths);}
-  const now=new Date().toISOString();const record={...data,id:editing.id||uid(),createdAt:editing.id?(await getOne(type==='customer'?'customers':'projects',editing.id)).createdAt:now,updatedAt:now};
-  try{await put(type==='customer'?'customers':'projects',record);await logActivity(editing.id?'UPDATE':'CREATE',type,record.id,`${editing.id?'Updated':'Created'} ${type}: ${record.name}`);closeModal();showToast(`${type==='customer'?'Customer':'Project'} ${editing.id?'updated':'created'} successfully.`);if(currentView==='customers')renderCustomers();else if(currentView==='projects')renderProjects();renderDashboard();}catch(err){console.error(err);$('formError').textContent='Unable to save this record. Please try again.';}
+  const isUpdate=Boolean(editing.id);const recordId=editing.id||uid();
+  const existing=isUpdate?await getOne(type==='customer'?'customers':'projects',recordId):null;
+  const now=new Date().toISOString();const record={...data,id:recordId,createdAt:existing?.createdAt||now,updatedAt:now};
+  try{
+    await put(type==='customer'?'customers':'projects',record);
+    await logActivity(isUpdate?'UPDATE':'CREATE',type,record.id,`${isUpdate?'Updated':'Created'} ${type}: ${record.name}`);
+    if(type==='customer') window.customerCache=await getAll('customers');
+    closeModal();
+    showToast(`${type==='customer'?'Customer':'Project'} ${isUpdate?'updated':'created'} successfully.`);
+    if(currentView==='customers') await renderCustomers();
+    if(currentView==='projects') await renderProjects();
+    await renderDashboard();
+  }catch(err){console.error(err);$('formError').textContent='Unable to save this record. Please try again.';}
 }
 async function deleteCustomer(id){const projects=await getAll('projects');if(projects.some(p=>p.customerId===id)){showToast('This customer has linked projects. Reassign or delete those projects first.',true);return;}const c=await getOne('customers',id);if(!c||!confirm(`Delete customer “${c.name}”? This cannot be undone.`))return;await remove('customers',id);await logActivity('DELETE','customer',id,`Deleted customer: ${c.name}`);renderCustomers();renderDashboard();showToast('Customer deleted.');}
 async function deleteProject(id){const p=await getOne('projects',id);if(!p||!confirm(`Delete project “${p.name}”? This cannot be undone.`))return;await remove('projects',id);await logActivity('DELETE','project',id,`Deleted project: ${p.name}`);renderProjects();renderDashboard();showToast('Project deleted.');}
