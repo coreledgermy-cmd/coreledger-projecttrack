@@ -1,57 +1,46 @@
-# CORELEDGER ProjectTrack — Phase 1 Foundation
+# CORELEDGER ProjectTrack
 
-A local-first, installable PWA for managing CORELEDGER STUDIO construction customers and projects.
+**Version:** 0.2.0 — Phase 2A Generic Excel Import Engine  
+**Platform:** Installable PWA for desktop and mobile browsers  
+**Hosting:** GitHub Pages  
+**Storage:** Local IndexedDB (this browser profile)
 
-## Phase 1 features
-- Customer create, view, edit, search and delete
-- Project create, view, edit, search, filter and delete
-- Customer-to-project relationship
-- Contract value stored as integer MYR sen
-- Dashboard portfolio summary
+## Features
+- Customer and Project management
 - Local IndexedDB persistence
-- Full JSON backup and restore
-- PWA manifest and service worker for install/offline app shell
-- Responsive desktop and mobile layout
+- JSON full backup and restore (supports Phase 1 backups)
+- PWA installation and offline application shell
+- Excel Import Centre for `.xlsx` and `.csv` files
+- Worksheet selection and automatic/manual column mapping
+- Individual (single selected row) and bulk import
+- Required-field and data validation
+- Duplicate detection by Customer Code / Project Code
+- Existing-record handling: skip or update matching codes
+- Reusable mapping profiles
+- Import batch history and row-level import records
 
-## Run locally
-Use a local static web server (not `file://`). For example:
+## Excel Import Notes
+- `.xlsx` and `.csv` are supported in this build. Legacy `.xls` files must be opened in Excel and saved as `.xlsx` or `.csv` first.
+- The Header Row setting lets you select the row containing the column headings; it defaults to row 1 and falls back to the first non-empty row if the selected row is blank.
+- Customer imports require Customer Code and Customer Name.
+- Project imports require Project Code, Project Name and Customer Code. The Customer Code must already exist in ProjectTrack.
+- Contract amounts are converted to integer sen for storage.
+- Date columns accept common date formats and Excel date serial values.
+- Blank source values do not overwrite existing values during update imports.
+- Import files are processed locally in the browser; no customer data is uploaded to GitHub Pages.
 
-```bash
-python -m http.server 8000
-```
+## Deployment to GitHub Pages
+1. Upload all files and folders in this project directory to the repository root.
+2. Commit the changes to the `main` branch.
+3. In **Settings → Pages**, select **Deploy from a branch**, branch `main`, folder `/ (root)`.
+4. Wait for the Pages deployment to complete.
+5. Close and reopen the installed PWA, or reload the site once, to activate the updated service worker.
 
-Then open `http://localhost:8000` in Chrome or Edge.
+## Updating from V0.1.1
+Replace the previous application files with the files in this release. Do not delete browser data or IndexedDB. Database version 2 upgrades the existing database in place and adds import history and mapping-profile stores. Existing Customer and Project records are retained.
 
-## Publish with GitHub Pages
-1. Create a new GitHub repository, e.g. `coreledger-projecttrack`.
-2. Upload the contents of this folder to the repository root (not the parent folder).
-3. In repository Settings → Pages, select deploy from the `main` branch and `/ (root)`.
-4. Open the published HTTPS URL in Chrome or Edge.
-5. Use the browser's Install app option to install ProjectTrack.
-
-All asset paths are relative so the app supports GitHub Pages project subpaths.
-
-## Data storage and privacy
-Business records are stored in IndexedDB in the browser profile on this device. GitHub Pages only hosts static application files. Do not commit customer records, SQL exports, backup JSON files or private documents to the repository. Export a backup regularly. Clearing browser data can remove locally stored records.
-
-## Phase 1 data model
-- `customers`: customer identity and contact information
-- `projects`: project identity, customer relationship, status, dates, contract value, DLP period and remarks
-- `settings`: application settings and backup metadata
-- `activityLogs`: create/update/delete audit trail
-
-## Technical note
-Phase 1 uses the browser's native IndexedDB API directly to keep the deployable app self-contained and avoid a runtime CDN dependency. This preserves the selected local-first database architecture; a wrapper such as Dexie can be introduced later if the schema complexity warrants it.
-
-## Current limitations
-- Excel import is planned for Phase 2.
-- Retention calculation and milestones are planned for Phase 3.
-- Payment, reminders and documents are not implemented yet.
-- Local browser storage is not a substitute for a separate backup.
-
-
-## V0.1.1 Fixes
-- Fixed an event-flow error after saving Customer and Project records that prevented the current page from re-rendering immediately.
-- Refreshes the in-memory customer cache after Customer create/update.
-- Waits for the affected views and Dashboard to finish rendering after save.
-- Updated the Service Worker cache name so installed PWA clients can receive the new application files.
+## Data Protection
+- Business data is stored in IndexedDB in the browser profile on this device.
+- Export JSON backups regularly.
+- Do not commit real customer Excel files or JSON backups to a public GitHub repository.
+- Restoring a backup replaces the local workspace records.
