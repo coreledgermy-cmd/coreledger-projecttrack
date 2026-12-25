@@ -23,12 +23,12 @@
         <button class="nav-item active" data-view="dashboard"><span class="nav-icon">▦</span>Dashboard</button>
         <button class="nav-item" data-view="customers"><span class="nav-icon">♙</span>Customers</button>
         <button class="nav-item" data-view="projects"><span class="nav-icon">▤</span>Projects</button>
-        <button class="nav-item" data-view="imports"><span class="nav-icon">⇧</span>Import Centre</button>
+        <button class="nav-item nav-paused" type="button" disabled title="Excel import is temporarily paused"><span class="nav-icon">⇧</span>Excel Import <em>PAUSED</em></button>
       </nav>
       <div class="sidebar-bottom">
         <div class="local-card"><span class="status-dot"></span><div><strong>Local database</strong><small>Your data stays on this device</small></div></div>
         <button class="nav-item" data-view="settings"><span class="nav-icon">⚙</span>Settings & Backup</button>
-        <div class="sidebar-version">PHASE 2B · CLAIMS & RETENTION</div>
+        <div class="sidebar-version">PHASE 2C · CLAIMS & RETENTION</div>
       </div>
     </aside>
 
@@ -68,34 +68,8 @@
         </section>
 
         <section class="view" id="view-imports">
-          <div class="page-heading"><div><div class="eyebrow">DATA MANAGEMENT</div><h1>Excel Import Centre</h1><p class="subheading">Import customer and project records from Excel or CSV files.</p></div></div>
-          <div class="import-layout">
-            <section class="panel import-panel">
-              <div class="panel-heading"><div><h2>1. Select source file</h2><p>Files are processed locally in this browser. Nothing is uploaded to GitHub.</p></div><span class="step-badge">LOCAL IMPORT</span></div>
-              <div class="import-controls">
-                <div class="field"><label for="importFile">Excel / CSV file</label><input type="file" id="importFile" accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv"></div>
-                <div class="field"><label for="importTarget">Import records</label><select id="importTarget"><option value="customers">Customers</option><option value="projects">Projects</option></select></div>
-                <div class="field"><label for="importSheet">Worksheet</label><select id="importSheet" disabled><option value="">Upload a file first</option></select></div>
-                <div class="field"><label for="importHeaderRow">Header row (Excel row number)</label><input id="importHeaderRow" type="number" min="1" step="1" value="1"></div>
-                <div class="field"><label for="importScope">Import scope</label><select id="importScope"><option value="bulk">Bulk import — multiple rows</option><option value="single">Individual import — one selected row</option></select></div>
-                <div class="field"><label for="importBehaviour">Existing record handling</label><select id="importBehaviour"><option value="skip">Add new records only — skip existing codes</option><option value="update">Add new and update matching codes</option></select></div>
-              </div>
-              <div id="importFileInfo" class="import-file-info">Choose an .xlsx or .csv file to begin. Legacy .xls files must first be saved as .xlsx or .csv.</div>
-            </section>
-            <section class="panel import-panel" id="mappingPanel">
-              <div class="panel-heading"><div><h2>2. Map Excel columns</h2><p>Match source columns to ProjectTrack fields. Required fields are marked with *.</p></div><button class="btn btn-secondary" id="saveMapping" disabled>Save mapping profile</button></div>
-              <div id="mappingFields" class="mapping-grid"><div class="import-placeholder">Upload a file to view its column headings.</div></div>
-            </section>
-            <section class="panel import-panel" id="previewPanel">
-              <div class="panel-heading"><div><h2>3. Preview & validate</h2><p>Review the records and resolve validation issues before importing.</p></div><div class="preview-actions"><span class="result-count" id="previewSummary">No preview yet</span><button class="btn btn-secondary" id="refreshPreview" disabled>Refresh preview</button></div></div>
-              <div id="importPreview" class="import-preview"><div class="import-placeholder">Your import preview will appear here.</div></div>
-              <div class="import-submit-row"><span id="importSelectionInfo" class="setting-meta">No rows selected.</span><button class="btn btn-primary" id="confirmImport" disabled>Confirm import</button></div>
-            </section>
-            <section class="panel import-panel">
-              <div class="panel-heading"><div><h2>4. Import history</h2><p>Review previous import batches and their results.</p></div><button class="text-btn" id="refreshImportHistory">Refresh history ↻</button></div>
-              <div id="importHistory"><div class="import-placeholder">No import history yet.</div></div>
-            </section>
-          </div>
+          <div class="page-heading"><div><div class="eyebrow">DATA MANAGEMENT</div><h1>Excel Import</h1><p class="subheading">This feature is temporarily paused.</p></div></div>
+          <section class="panel paused-import"><div class="settings-icon">⇧</div><h2>Excel import is paused</h2><p>Customer and project records can still be entered manually. Existing import code and saved import history are retained; re-enabling the feature will not clear local data.</p></section>
         </section>
 
         <section class="view" id="view-settings">
@@ -103,19 +77,19 @@
           <div class="settings-grid">
             <section class="panel settings-card"><div class="settings-icon">⇧</div><h2>Export full backup</h2><p>Download all customers, projects and settings as a JSON backup file. Store it somewhere safe.</p><button class="btn btn-primary" id="exportBackup">Download backup</button><div class="setting-meta" id="lastBackup">Last backup: Not recorded</div></section>
             <section class="panel settings-card"><div class="settings-icon">⇩</div><h2>Restore backup</h2><p>Restore a previously exported ProjectTrack JSON backup. Existing local records, import history and mapping profiles will be replaced.</p><label class="btn btn-secondary file-btn">Choose backup file<input type="file" id="restoreFile" accept=".json,application/json" hidden></label><div class="setting-meta">Only restore files created by ProjectTrack.</div></section>
-            <section class="panel settings-card"><div class="settings-icon">▣</div><h2>Workspace information</h2><div class="info-rows"><div><span>Application</span><strong>CORELEDGER ProjectTrack</strong></div><div><span>Version</span><strong>0.3.1 · Retention tracking</strong></div><div><span>Storage</span><strong>IndexedDB (this browser)</strong></div><div><span>Currency</span><strong>MYR (RM)</strong></div><div><span>Date format</span><strong>DD/MM/YYYY</strong></div></div></section>
+            <section class="panel settings-card"><div class="settings-icon">✉</div><h2>Retention letter sender details</h2><p>These details appear at the top of generated English retention request letters.</p><form id="senderProfileForm" class="sender-profile-form"><label>Company name<input name="companyName" autocomplete="organization" required></label><label>Address<textarea name="address" rows="3"></textarea></label><label>Phone<input name="phone" type="tel"></label><label>Email<input name="email" type="email"></label><label>Signatory name / title<input name="signatory" placeholder="Authorised Signatory"></label><button class="btn btn-primary" type="submit">Save sender details</button></form></section>
+            <section class="panel settings-card"><div class="settings-icon">▣</div><h2>Workspace information</h2><div class="info-rows"><div><span>Application</span><strong>CORELEDGER ProjectTrack</strong></div><div><span>Version</span><strong>0.4.0 · Retention tracking</strong></div><div><span>Storage</span><strong>IndexedDB (this browser)</strong></div><div><span>Currency</span><strong>MYR (RM)</strong></div><div><span>Date format</span><strong>DD/MM/YYYY</strong></div><div><span>Excel import</span><strong>Temporarily paused</strong></div></div></section>
             <section class="panel settings-card warning-card"><div class="settings-icon">!</div><h2>Important data notice</h2><p>Your records are stored locally in this browser profile. Clearing browser data, using a different browser, or moving to another computer may make this data unavailable.</p><p><strong>GitHub Pages does not store or back up your customer information.</strong> Export backups regularly. Do not upload real customer files or backup files to a public GitHub repository.</p></section>
           </div>
         </section>
       </div>
-      <footer class="footer"><span>CORELEDGER ProjectTrack <span class="muted">·</span> Built for CORELEDGER STUDIO</span><span>Phase 2B · Progress claims & retention</span></footer>
+      <footer class="footer"><span>CORELEDGER ProjectTrack <span class="muted">·</span> Built for CORELEDGER STUDIO</span><span>Phase 2C · Claims & retention</span></footer>
     </main>
   </div>
 
   <div class="modal-backdrop" id="modalBackdrop" aria-hidden="true"><section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal-header"><div><div class="eyebrow" id="modalEyebrow">RECORD</div><h2 id="modalTitle">Add customer</h2></div><button class="icon-btn" id="closeModal" aria-label="Close">×</button></div><form id="recordForm"><div id="modalFields" class="modal-fields"></div><div class="form-error" id="formError" role="alert"></div><div class="modal-actions"><button type="button" class="btn btn-ghost" id="cancelModal">Cancel</button><button type="submit" class="btn btn-primary" id="saveRecord">Save record</button></div></form></section></div>
   <div class="ledger-backdrop" id="ledgerBackdrop" aria-hidden="true"><section class="ledger-modal" role="dialog" aria-modal="true" aria-labelledby="ledgerTitle"><div class="ledger-head"><div><div class="eyebrow">PROJECT CASHFLOW</div><h2 id="ledgerTitle">Project details</h2></div><button class="icon-btn" id="closeLedger" aria-label="Close">×</button></div><div id="ledgerBody"></div></section></div>
   <div class="toast-region" id="toastRegion" aria-live="polite"></div>
-  <script src="excel-import.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
