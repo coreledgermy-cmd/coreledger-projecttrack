@@ -1,6 +1,6 @@
 # CORELEDGER ProjectTrack
 
-**Version:** 0.3.0 — Phase 2B Progress Claim & Retention Tracking
+**Version:** 0.3.1 — Phase 2B Progress Claim & Retention Tracking
 **Platform:** Installable PWA for desktop and mobile browsers  
 **Hosting:** GitHub Pages  
 **Storage:** Local IndexedDB (this browser profile)

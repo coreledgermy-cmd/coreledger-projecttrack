@@ -1,7 +1,7 @@
 /* CORELEDGER ProjectTrack — Phase 1 Foundation */
 const DB_NAME = 'coreledger-projecttrack';
 const DB_VERSION = 3;
-const APP_VERSION = '0.3.0';
+const APP_VERSION = '0.3.1';
 const BACKUP_STORES = ['customers','projects','settings','activityLogs','importBatches','importRows','mappingProfiles'];
 const IMPORT_FIELDS = {
   customers: [
