@@ -1,57 +1,92 @@
-# CORELEDGER ProjectTrack
+# 簡單記帳 PWA
 
-**Version:** 0.4.0 — Phase 2C Progress Claim & Retention Tracking
-**Platform:** Installable PWA for desktop and mobile browsers  
-**Hosting:** GitHub Pages  
-**Storage:** Local IndexedDB (this browser profile)
+**版本：V1.3｜帳戶初始金額與信用卡欠款定義**
 
-## Features
-- Customer and Project management
-- Local IndexedDB persistence
-- JSON full backup and restore (supports Phase 1 backups)
-- PWA installation and offline application shell
-- Excel import code and import-history stores are retained but the user interface is temporarily paused
-- Progress claim amounts, approval values, claim dates and payment receipts
-- Retention accrual from approved progress claims, with configurable withholding rate and contract cap
-- Handover-triggered release reminders and a two-year first-claim fallback for half of retention
-- English retention request letters, ready to print or save as PDF
-- Retention request sent / awaiting payment tracking
-- Configurable sender details for retention request letters
-- Dashboard toast reminders when retention becomes eligible
+面向上班族的極簡個人記帳 PWA，使用純 HTML、CSS、JavaScript，無需建置工具或後端。可部署於 GitHub Pages。
 
-## Excel Import Notes (paused)
+## V1.3 更新內容
 
-The import centre is temporarily unavailable in the application. Its source file and IndexedDB import history stores are retained for later reactivation.
-- When re-enabled, the importer will support `.xlsx` and `.csv`. Legacy `.xls` files must first be saved as `.xlsx` or `.csv`.
-- The Header Row setting lets you select the row containing the column headings; it defaults to row 1 and falls back to the first non-empty row if the selected row is blank.
-- Customer imports require Customer Code and Customer Name.
-- Project imports require Project Code, Project Name and Customer Code. The Customer Code must already exist in ProjectTrack.
-- Contract amounts are converted to integer sen for storage.
-- Date columns accept common date formats and Excel date serial values.
-- Blank source values do not overwrite existing values during update imports.
-- Import files are processed locally in the browser; no customer data is uploaded to GitHub Pages.
+- 新增一般帳戶時，欄位明確標示為「初始餘額」，可留空；留空時以 RM 0.00 開始。
+- 新增信用卡時，欄位明確標示為「初始未償還欠款」，可留空；留空時以 RM 0.00 開始。
+- 信用卡初始欠款代表目前尚未償還的總欠款，不是信用額度、可用額度或最近一期結單金額。
+- 信用卡信用額度改為必填且必須大於 RM 0；結單日及還款日需為 1 至 31。
+- 新建立帳戶會保存初始金額及其類型、建立日期，作為帳戶起點資訊。初始金額不會建立收入或支出交易，也不影響月度收支報表。
+- 編輯帳戶時分開顯示「建立時初始金額」與「目前實際餘額／欠款校準」。校準仍透過獨立帳戶調整紀錄處理。
+- 舊版帳戶資料可繼續使用；V1.3 不會猜測或反推舊帳戶的歷史初始金額，舊帳戶會標示原始初始金額未保存。
+- 更新 Service Worker 快取版本。
 
-## Deployment to GitHub Pages
-1. Upload all files and folders in this project directory to the repository root.
-2. Commit the changes to the `main` branch.
-3. In **Settings → Pages**, select **Deploy from a branch**, branch `main`, folder `/ (root)`.
-4. Wait for the Pages deployment to complete.
-5. Close and reopen the installed PWA, or reload the site once, to activate the updated service worker.
+## 帳戶金額定義
 
-## Updating from V0.2.x
-Replace the previous application files with the files in this release. Do not delete browser data or IndexedDB. Database version 3 keeps existing Customer and Project records and adds retention settings and payment details to project records when they are edited. Existing records are not cleared.
+### 現金、銀行及電子錢包
 
-## Retention tracking
-- Default retention withholding is 10% of approved claim amounts, capped at 5% of the project's contract value. Both values can be changed per project.
-- Work orders and variations can be recorded as progress claims, so their approved amounts are included in the retention calculation.
-- If a project has not been handed over, the first progress claim reaching two years makes half of the accrued retention eligible to request.
-- Once the handover date is reached, all outstanding retention becomes eligible to request.
-- Record each claim payment and retention receipt separately. Dashboard reminders show eligible retention amounts.
-- Generated request letters use English and RM amounts. Set sender details in Settings so letters include the company name, address and contact information.
-- Mark a generated request as sent to track the outstanding request separately from receipts.
+- 初始餘額：開始使用 App 時該帳戶的實際餘額。
+- 可選填；留空即 RM 0.00。
+- 初始餘額只是帳戶起點，不是收入。
 
-## Data Protection
-- Business data is stored in IndexedDB in the browser profile on this device.
-- Export JSON backups regularly.
-- Do not commit real customer Excel files or JSON backups to a public GitHub repository.
-- Restoring a backup replaces the local workspace records.
+### 信用卡
+
+- 初始未償還欠款：開始使用 App 時尚未償還的信用卡總欠款。
+- 可選填；留空即 RM 0.00。
+- 信用額度必填且必須大於 RM 0。
+- 初始欠款是負債起點，不是支出。
+- 可用額度 = 信用額度 − 目前未償還欠款（畫面不低於 RM 0）。
+- 目前未償還欠款與最近一期結單金額是不同概念；V1.3 尚未提供完整信用卡結單週期及最低還款額管理。
+
+## 帳戶校準
+
+- 初始金額只在建立帳戶時保存，之後不隨交易變動。
+- 日後校準時輸入目前實際餘額／欠款，系統計算與帳面餘額的差額，建立「帳戶調整」紀錄。
+- 帳戶調整不計入收入或支出。
+- 刪除調整紀錄會反向還原該筆調整造成的餘額變化。
+
+## 主要功能
+
+- 首頁：每日建議可用金額、發薪日倒數、本月收入／支出、資產及信用卡未還金額。
+- 交易：收入、支出、帳戶轉帳及帳戶調整。
+- 帳戶：現金、銀行、電子錢包及多張信用卡。
+- 報表：本月收支、支出分類及預算使用。
+- 儲蓄目標：目標金額及累積進度。
+- 固定帳單：每月到期日、啟用／停用、付款記錄及付款狀態。
+- 設定：每月預算、發薪日、預留金額；JSON 匯出／匯入。
+- 本機資料儲存及離線快取。
+
+## 財務計算口徑與限制
+
+- 每日建議可用金額 = max(0, (每月預算 − 本月已記錄支出 − 預留金額 − 本月未付款固定帳單) ÷ 本月剩餘日數)。這是預算提示，不是銀行實際可用餘額。
+- 固定帳單「記錄付款」會建立一筆支出；如果已經手動記錄該筆帳單，請勿再透過固定帳單重複記錄，否則會重複計入支出。手動記錄的交易目前不會自動與固定帳單配對。
+- 信用卡刷卡支出會增加信用卡未還金額；由銀行／現金轉入信用卡的還款以轉帳記錄，不應再次列作支出。
+- V1.3 的結單日及還款日仍是信用卡資料欄位，尚未產生正式結單餘額、最低還款額或到期提醒通知。
+- 信用卡退款、信用卡超額還款及完整結單週期報表尚未納入。
+- 資料使用瀏覽器 `localStorage`，沒有登入、加密、雲端同步或跨裝置同步。請定期匯出 JSON 備份。
+- PWA 不等同原生 App；單靠 GitHub Pages PWA 無法保證提供 iOS／Android 原生桌面 Widget。
+
+## GitHub Pages 部署
+
+1. 建立 GitHub repository。
+2. 將 `index.html`、`manifest.json`、`service-worker.js`、`icon.svg` 上傳至 repository 根目錄。
+3. 前往 **Settings → Pages**，選擇 **Deploy from a branch**。
+4. 選擇 `main` 分支及 `/(root)`，儲存。
+5. 等待 GitHub Pages 部署完成，使用 HTTPS 網址開啟。
+6. 在手機瀏覽器選擇「加入主畫面」即可安裝為 PWA。
+
+## V1.3 測試清單
+
+1. 新增銀行帳戶，初始餘額留空，確認目前餘額為 RM 0.00。
+2. 新增銀行帳戶，初始餘額輸入 RM 3,500，確認帳戶餘額為 RM 3,500，且本月收入及支出均不增加。
+3. 新增信用卡，初始未償還欠款輸入 RM 1,200、信用額度 RM 5,000，確認已使用 RM 1,200、可用額度 RM 3,800。
+4. 新增信用卡，初始欠款留空，確認欠款為 RM 0.00；信用額度留空或輸入 0 時應拒絕建立。
+5. 編輯帳戶，確認建立時初始金額與目前帳面餘額／欠款校準欄位清楚分開。
+6. 將帳戶實際金額校準至新數值，確認產生帳戶調整紀錄，且不計入收入或支出。
+7. 刪除帳戶調整紀錄，確認餘額反向還原。
+8. 匯出 V1.3 JSON，再匯入，確認初始金額資料保留。
+9. 匯入舊版 V1.2 備份，確認舊帳戶可正常使用，且不虛構歷史初始金額。
+10. 手機開啟 PWA，確認更新後載入 V1.3 快取。
+
+## V1.3 開發驗證狀態
+
+- JavaScript 語法檢查：通過。
+- Service Worker 語法檢查：通過。
+- Manifest JSON 格式檢查：通過。
+- HTML 解析及靜態 ID 重複檢查：通過。
+- ZIP 完整性檢查：通過。
+- Android／iOS 實機操作、瀏覽器資料遷移及離線更新：尚待完整回歸測試。
